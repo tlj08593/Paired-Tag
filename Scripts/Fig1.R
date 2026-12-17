@@ -57,7 +57,6 @@ combine <- subset(
   combine,
   percent.mt <= 5
 )
-
 pt.s <- combine
 pt.s <- NormalizeData(pt.s, normalization.method="LogNormalize",scale.factor = 10000)
 pt.s <- FindVariableFeatures(pt.s, selection.method="vst", nfeatures=2000)
@@ -95,7 +94,6 @@ scRNA_harmony@meta.data$DF_hi.lo[which(scRNA_harmony@meta.data$DF_hi.lo == "Doub
 scRNA_harmony@meta.data$DF_hi.lo[which(scRNA_harmony@meta.data$DF_hi.lo == "Doublet")] <- "Doublet-High Confidience"
 table(scRNA_harmony@meta.data$DF_hi.lo)
 DimPlot(scRNA_harmony, reduction = "umap", group.by ="DF_hi.lo",cols =c("red","gold","black"))
-
 saveRDS(scRNA_harmony$DF_hi.lo, file = "DoubleInfo.rds")
 DoubleInfo <- readRDS("DoubleInfo.rds")
 DoubleInfo <- as.data.frame(DoubleInfo)
@@ -131,13 +129,9 @@ sce$type[somatic_indices] <- 'Somatic'
 sce$type[!somatic_indices] <- 'Germ'
 table(sce$type,sce$time)
 DimPlot(sce,group.by = 'type')
-
 pt.s$type <- sce$type
 saveRDS(pt.s,"germ_somatic.rds")
 pt.s <- subset(pt.s,subset=type=='Germ')
-
-
-
 
 ####Integrate####
 sce1 <- subset(pt.s,subset = library=='First')
@@ -158,8 +152,6 @@ sce1$time <- ifelse(sce1$time %in% c("01", "02", "03"), "p12",
 sce1$histone<- str_extract(cellid, "(\\d{2})$")
 sce1$histone <- ifelse(sce1$histone %in% c("01", "04", "07","10"), "H3K27me3",
                        ifelse(sce1$histone %in% c("02", "05", "08","11"), "H3K27ac", "H3K4me3"))
-
-
 sce2 = CreateSeuratObject(counts = sce2,
                           min.cells = 0,
                           min.features = 0,
@@ -173,18 +165,13 @@ sce2$time <- ifelse(sce2$time %in% c("01", "05", "09"), "p12",
 sce2$histone<- str_extract(cellid, "(\\d{2})$")
 sce2$histone <- ifelse(sce2$histone %in% c("01", "02", "03","04"), "H3K9me3",
                        ifelse(sce2$histone %in% c("05", "06", "07","08"), "H3K9ac", "H3K4me1"))
-
+                                                                      
 combine = merge(sce1,y = sce2)
 combine$library <- strsplit(colnames(combine),split = ':') %>% sapply(function(x) x[1])
 combine$library[which(combine$library %in% c('01','02','03','04','05','06','07','08','09','10','11'))] <- 'First'
 combine$library[which(combine$library %in% c('12','13','14','15','16','17','18','19','20','21'))] <- 'Second'
-
-
-
-table(combine$orig.ident)
+                                                                      
 meta <- combine@meta.data
-
-
 pt.s <- combine
 pt.s <- NormalizeData(pt.s, normalization.method="LogNormalize",scale.factor = 10000)
 pt.s <- FindVariableFeatures(pt.s, selection.method="vst", nfeatures=2000)
@@ -207,7 +194,6 @@ ElbowPlot(combined)
 combined<-JoinLayers(combined)
 pc.use<-c(1:9)
 k=50
-
 combined <- FindNeighbors(combined, reduction = "CCA", dims = pc.use)
 combined <- FindClusters(combined, resolution = 0.8,algorithm = 2,cluster.name = "CCA.Cluster")
 combined <- RunUMAP(combined, 
