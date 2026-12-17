@@ -8,10 +8,10 @@ library(DoubletFinder)
 library(dplyr)
 library(patchwork)
 library(monocle)
-########整合#########
+
 rna_path_1<-"D:/Project/Paired-tag/00.Data/respectively/cutoff300/FirstThree/RNA_merge"
 rna_path_2<-"D:/Project/Paired-tag/00.Data/respectively/cutoff300/SecondThree/RNA_merge"
-####前三种修饰####
+
 sce1 = CreateSeuratObject(counts = Read10X(rna_path_1),
                            min.cells = 0,
                            min.features = 0,
@@ -26,7 +26,7 @@ sce1$histone<- str_extract(cellid, "(\\d{2})$")
 sce1$histone <- ifelse(sce1$histone %in% c("01", "04", "07","10"), "H3K27me3",
                       ifelse(sce1$histone %in% c("02", "05", "08","11"), "H3K27ac", "H3K4me3"))
 
-####后三种修饰####
+
 sce2 = CreateSeuratObject(counts = Read10X(rna_path_2),
                          min.cells = 0,
                          min.features = 0,
@@ -74,7 +74,7 @@ pt.s <- RunUMAP(pt.s, dims = pc.use, metric = "correlation",
 DimPlot(pt.s,group.by = 'time')
 DimPlot(pt.s,group.by = 'seurat_clusters')
 
-####双细胞####
+####Doublet####
 scRNA_harmony <- pt.s
 scRNA_harmony[['RNA']] <- JoinLayers(scRNA_harmony[['RNA']])
 sweep.res.list <- paramSweep(scRNA_harmony, PCs = 1:10, sct = F)
@@ -106,7 +106,7 @@ pt.s$Doublet <- DoubleInfo$DoubleInfo
 pt.s <- subset(pt.s,subset=Doublet!='Doublet-High Confidience')
 table(pt.s$Doublet)
 
-####体细胞####
+####Somatic####
 sce <- pt.s
 sce[['RNA']] <- JoinLayers(sce[['RNA']])
 counts <- sce@assays$RNA$counts
@@ -139,7 +139,7 @@ pt.s <- subset(pt.s,subset=type=='Germ')
 
 
 
-####整合####
+####Integrate####
 sce1 <- subset(pt.s,subset = library=='First')
 sce1 <- GetAssayData(sce1,layer = "counts")
 sce2 <- subset(pt.s,subset = library=='Second')
@@ -225,5 +225,5 @@ DimPlot(combined,
 
 DimPlot(combined,
         reduction = "umap.CCA",
-        group.by ="orig.ident",pt.size = 0.1,cols = c('#6778AE' ,'#E95C59',"#8C549C","#BD956A"))
+        group.by ="library",pt.size = 0.1,cols = c('#6778AE' ,'#E95C59',"#8C549C","#BD956A"))
 
