@@ -1,13 +1,11 @@
 library(Seurat)
 library(stringr)
-library(scatterplot3d)
 library(scRNAtoolVis)
 library(ggplot2)
 library(ggpubr)
 library(DoubletFinder)
 library(dplyr)
 library(patchwork)
-library(monocle)
 
 rna_path_1<-"D:/Project/Paired-tag/00.Data/respectively/cutoff300/FirstThree/RNA_merge"
 rna_path_2<-"D:/Project/Paired-tag/00.Data/respectively/cutoff300/SecondThree/RNA_merge"
