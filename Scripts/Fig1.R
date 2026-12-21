@@ -181,7 +181,8 @@ k=50
 pt.s <- FindNeighbors(pt.s,k.param = k,dims = pc.use)
 pt.s <- FindClusters(pt.s,resolution = 0.8,algorithm = 2)
 pt.s <- RunUMAP(pt.s, dims = pc.use, metric = "correlation", min.dist = 0.2, local.connectivity=2, spread=2, seed.use=131, n.neighbors = 50, uwot.sgd=TRUE, verbose=TRUE)
-DimPlot(pt.s,group.by = 'orig.ident')
+DimPlot(pt.s,group.by = 'library')
+                                                                      
 combined <- IntegrateLayers(
   object = pt.s, 
   method = CCAIntegration,
